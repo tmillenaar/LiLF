@@ -1,0 +1,16 @@
+output_sas_id = @OUTPUT_SAS_ID@
+steps = setup_cal, cal
+
+max_workers = 1
+dry_run = False
+working_dir = @WORKDIR@
+
+[setup_cal]
+type = setup
+input = @INPUT_DIR@
+output = @WORKDIR@/setup/cal
+
+[cal]
+type = calibrator
+input = @WORKDIR@/setup/cal
+output = @WORKDIR@/calibrator/cal

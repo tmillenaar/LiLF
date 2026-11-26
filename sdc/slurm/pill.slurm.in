@@ -1,0 +1,27 @@
+#!/bin/bash
+#SBATCH --job-name=@JOB_NAME@
+#SBATCH --output=@WORKDIR@/slurm-%j.out
+#SBATCH --error=@WORKDIR@/slurm-%j.err
+#SBATCH --time=@TIME@
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=@CPUS@
+@PARTITION_LINE@
+@ACCOUNT_LINE@
+
+set -eo pipefail
+ulimit -n 8192 || true
+
+CONTAINER_BIN="${CONTAINER_BIN:-$(command -v singularity || command -v apptainer || true)}"
+if [ -z "$CONTAINER_BIN" ]; then
+    echo "Neither singularity nor apptainer was found on PATH" >&2
+    exit 127
+fi
+
+"$CONTAINER_BIN" exec \
+    --pid \
+    --writable-tmpfs \
+    --cleanenv \
+    --bind @BINDS@ \
+    @SIF@ \
+    /bin/bash -c @INNER_CMD@
